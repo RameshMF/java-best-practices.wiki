@@ -1,3 +1,14 @@
+In this guide, I would like to explain how effectively we can use String in the day to day project work.
+
+Let's discuss below best practices with examples:
+* Use StringBuilder or StringBuffer for String concatenations instead of `+` operator
+* Compare two string by `equals()` method instead `==` operator
+* Call `.equals()` method on known string constants rather than unknown variable
+* Prefer `switch( )` statement instead of multiple `if else-if`
+* Use `String.valueOf()` instead of `toString()`
+* Create Strings as `literals(" ")` instead of creating String objects using 'new'
+* Use `String utility` classes from well known third party libraries
+
 ### Use StringBuilder or StringBuffer for String concatenations instead of `+` operator
 If you have more string concatenation operations, then prefer using **StringBuilder** object over + operator. **StringBuffer** acts like **StringBuilder**, as it has same methods except they are **synchronized**. That means StringBuffer should be used in multi-threading context.
 
