@@ -169,6 +169,13 @@ String object = new String("String object");
 // Better
 String objectLiteral = "String object";
 ```
-Use String utility classes from well known third party libraries
+### Use String utility classes from well known third party libraries
 
+I always prefer these StringUtility classes from different popular libraries.
+Use org.apache.commons.lang3.StringUtils Utility class for various String related operations.
+http://commons.apache.org/proper/commons-lang/apidocs/org/apache/commons/lang3/StringUtils.html
+Use org.springframework.util.StringUtils class for various String related operations
+https://docs.spring.io/spring-roo/org.springframework.roo.support/apidocs/org/springframework/roo/support/util/StringUtils.html
+
+https://www.programcreek.com/java-api-examples/index.php?api=org.apache.commons.lang3.StringUtils
 
