@@ -28,3 +28,6 @@ This is another JDBC best practice in Java which ensures writing portable code. 
 ### JDBC Best Practice #10: Use correct getXXX() method
 This is the last JDBC best practice in this article which suggest using correct getter while getting data from `ResultSet` to avoid data conversion even though JDBC allows to get any data type using `getString()` or `getObject()`.
 
+References :
+
+https://howtodoinjava.com/core-java/jdbc/best-practices-to-improve-jdbc-performance/
