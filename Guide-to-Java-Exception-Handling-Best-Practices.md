@@ -122,17 +122,25 @@ public void doNotDoThis() throws Exception { ... }
 	
 public void doThis() throws NumberFormatException { ... }
 ```
-### Do not catch the Exception class rather catch specific sub classes
+### Avoid catching generic exception
 Example:
 ```java
 // Avoid
-public void someMethod(){
-	try{
-	      throw new SpecificException1();
-              // code here
-	}catch (Exception e) {
-		
-	}
+package com.igate.primitive;
+
+public class PrimitiveType {
+
+    public void downCastPrimitiveType() {
+        try {
+            System.out.println(" i [" + i + "]");
+        } catch(Exception e) {
+            e.printStackTrace();
+        } catch(RuntimeException e) {
+            e.printStackTrace();
+        } catch(NullPointerException e) {
+            e.printStackTrace();
+        }
+    }
 }
 
 // Better
@@ -147,7 +155,53 @@ public void someMethod(){
 	}
 }
 ```
-### Never catch Throwable class
+### Avoid throwing a new instance of the same exception
+Catch blocks that merely rethrow a caught exception wrapped inside a new instance of the same type only add to code size and runtime complexity.
+Example(s):
+```java
+public void bar() {
+    try {
+        // do something
+    } catch (SomeException se) {
+        // harmless comment
+        throw new SomeException(se);
+    }
+}
+```
+### Avoid catching null pointer exception
+Code should never throw NullPointerExceptions under normal circumstances. A catch block may hide the original error, causing other, more subtle problems later on.
+
+**Example:** This noncompliant code example defines an isName() method that takes a String argument and returns true if the given string is a valid name. A valid name is defined as two capitalized words separated by one or more spaces. Rather than checking to see whether the given string is null, the method catches NullPointerException and returns false.
+```java
+// Avoid catching null pointer exception
+boolean isName(String s) {
+  try {
+    String names[] = s.split(" ");
+ 
+    if (names.length != 2) {
+      return false;
+    }
+    return (isCapitalized(names[0]) && isCapitalized(names[1]));
+  } catch (NullPointerException e) {
+    return false;
+  }
+}
+```
+This compliant solution explicitly checks the String argument for null rather than catching NullPointerException:
+```java
+// Better
+boolean isName(String s) {
+  if (s == null) {
+    return false;
+  }
+  String names[] = s.split(" ");
+  if (names.length != 2) {
+    return false;
+  }
+  return (isCapitalized(names[0]) && isCapitalized(names[1]));
+}
+````
+### Never catch a Throwable class
 Well, its one step more serious trouble. Because java errors are also subclasses of the Throwable. Errors are irreversible conditions that can not be handled by JVM itself. And for some JVM implementations, JVM might not actually even invoke your catch clause on an Error.
 
 Example:
