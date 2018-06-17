@@ -190,3 +190,69 @@ https://docs.spring.io/spring-roo/org.springframework.roo.support/apidocs/org/sp
 
 https://www.programcreek.com/java-api-examples/index.php?api=org.apache.commons.lang3.StringUtils
 
+Refactoring of existing code
+Avoid Duplicate Literals - Code containing duplicate String literals can usually be improved by declaring the String as a constant field.
+
+Example:
+```java
+private void bar() {
+     String howdy= "Howdy"
+     buz(howdy);
+     buz(howdy);
+ }
+
+ private void buz(String x) {}
+
+// Better
+private static final String HOWDY = "Howdy";
+private void bar() {
+     buz(HOWDY);
+     buz(HOWDY);
+ }
+ private void buz(String x) {}
+```
+Unnecessary Case Change
+**Using equalsIgnoreCase()** is faster than using **toUpperCase/toLowerCase().equals()**
+
+Append Character With Char - Avoid concatenating characters as strings in StringBuffer/StringBuilder.append methods.
+
+Example:
+```java
+StringBuffer sb = new StringBuffer(); 
+sb.append("a");                        // avoid this
+StringBuffer sb = new StringBuffer();
+sb.append('a');             // use this instead
+```
+Consecutive Appends Should Reuse - Consecutive calls to StringBuffer/StringBuilder.append should be chained, reusing the target object. This can improve the performance by producing a smaller bytecode, reducing overhead and improving inlining. A complete analysis can be found here
+
+Example:
+```java
+String foo = " "; 
+StringBuffer buf = new StringBuffer();
+buf.append("Hello"); // poor
+buf.append(foo);
+buf.append("World");
+
+StringBuffer buf = new StringBuffer();
+buf.append("Hello").append(foo).append("World"); // good
+```
+Avoid StringBuffer Field - StringBuffers/StringBuilders can grow considerably, and so may become a source of memory leaks if held within objects with long lifetimes.
+
+Example(s):
+```java
+public class Foo {
+ private StringBuffer buffer;    
+ // potential memory leak as an instance variable;
+}
+```
+Unnecessary Conversion Temporary -Avoid unnecessary temporaries when converting primitives to Strings
+
+Example:
+```java
+public String convert(int x) { 
+  // this wastes an object
+  String foo = new Integer(x).toString();
+  // this is better
+  return Integer.toString(x);
+}
+```
