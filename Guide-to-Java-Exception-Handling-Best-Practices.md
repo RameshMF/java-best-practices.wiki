@@ -159,6 +159,7 @@ public void doNotCatchThrowable() {
 		// don't do this!
 	}
 }
+```
 ### Always correctly wrap the exceptions in custom exceptions so that stack trace is not lost
 ```java
 catch (NoSuchMethodException e) {
