@@ -193,17 +193,16 @@ public class CloseJdbcObjects {
 			// Business Logic!
 		}
 		finally{
-			try {
-                // Close Result Set Object
-				if(resultSetObj!=null) {
+			try {     // Close Result Set Object
+               			if(resultSetObj!=null) {
 					resultSetObj.close();
 				}
-		        // Close Prepared Statement Object		
-                if(prepStmtObj!=null) {
+                                  // Close Prepared Statement Object		
+		                 if(prepStmtObj!=null) {
 					prepStmtObj.close();
 				}
-		        // Close Connection Object		
-                if(connObj!=null) {
+                                 // Close Connection Object		
+		                if(connObj!=null) {
 					connObj.close();
 				}
 			} catch (SQLException sqlException) {
