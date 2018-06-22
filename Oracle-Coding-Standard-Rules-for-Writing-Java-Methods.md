@@ -1,3 +1,31 @@
+* Validate method arguments
+
+* Never use assertions to validate method arguments
+
+* Do not use deprecated or obsolete classes or methods
+
+* Methods that perform a security check must be declared private or final
+
+* Do not increase the accessibility of overridden or hidden methods
+
+* Ensure that constructors do not call overridable methods
+
+* Do not invoke overridable methods in clone()
+
+* Never declare a class method that hides a method declared in a superclass or superinterface
+
+* Preserve the equality contract when overriding the equals() method
+
+* Classes that define an equals() method must also define a hashCode() method
+
+* Follow the general contract when implementing the compareTo() method
+
+* Ensure that keys used in comparison operations are immutable
+
+* Do not use finalizers
+
+* Do not assume that reassigning method arguments modifies the calling environment
+
 ## Return an empty array or collection instead of a null value for methods that return an array or collection
 Some APIs intentionally return a null reference to indicate that instances are unavailable. This practice can lead to denial-of-service vulnerabilities when the client code fails to explicitly handle the null return value case.
 
