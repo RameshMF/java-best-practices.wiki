@@ -24,7 +24,37 @@ public String sayHello(String name) {
   }
 }
 ```
+### Use isPresent() method before calling get() method on Optional class
+It’s important to check if there is a value before doing anything with it. Simply calling `get()` without checking `isPresent()` first is likely to lead to a null pointer at some point.
 
+**Noncompliant Code Example**
+public User getUserById(int id){
+    Optional<User> user = userDao.getUserById(id);
+ // further code here
+    User u = user.get();
+    if(u != null){
+    }
+}
+
+**Compliant Solution**
+There is probably a more elegant way
+The **isPresent()** combined with **get()** certainly does the trick…
+public User getUserById(int id){
+    Optional<User> user = userDao.getUserById(id);
+    User u = null;
+    if(user.isPresent()){
+        u = user.get();
+    }
+    // further code here
+}
+
+```java
+Optional<User> user = userService.getUser(userId);
+ if (user.isPresent()) {
+  return ResponseEntity.ok().body(user.get());
+ }
+ return ResponseEntity.badRequest().build();
+```
 ### Abstract classes without fields should be converted to interfaces
 
 With Java 8's "default method" feature, any abstract class without direct or inherited field should be converted into an interface. However, this change may not be appropriate in libraries or other applications where the class is intended to be used as an API.
