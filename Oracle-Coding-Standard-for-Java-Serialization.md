@@ -1,3 +1,33 @@
+## Rules
+
+* Enable serialization compatibility during class evolution
+
+* Do not deviate from the proper signatures of serialization methods
+
+* Sign then seal objects before sending them outside a trust boundary
+
+* Do not serialize unencrypted sensitive data
+
+* Do not allow serialization and deserialization to bypass the security manager
+
+* Do not serialize instances of inner classes
+
+* Make defensive copies of private mutable components during deserialization
+
+* Do not use the default serialized form for classes with implementation-defined invariants
+
+* Minimize privileges before deserializing from a privileged context
+
+* Do not invoke overridable methods from the readObject() method
+
+* Avoid memory and resource leaks during serialization
+
+* Prevent overwriting of externalizable objects
+
+* Prevent deserialization of untrusted data
+
+* Deserialization methods should not perform potentially dangerous operations
+
 ## Enable serialization compatibility during class evolution
 Once an object of a particular class has been serialized, future refactoring of the class's code often becomes problematic. Specifically, existing serialized forms (encoded representations) become part of the object's published API and must be supported for an indefinite period. This can be troublesome from a security perspective; not only does it promote dead code, it also forces the provider to maintain a compatible codebase for the lifetime of their products.
 
