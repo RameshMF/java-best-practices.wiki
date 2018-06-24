@@ -124,12 +124,6 @@ public List<String> getStock() {
   }
 }
 ```
-// Class Client ...
-### Applicability
-Returning a null value rather than a zero-length array or collection may lead to denial-of-service vulnerabilities when the client code fails to handle null return values properly.
-
-Automatic detection is straightforward; fixing the problem typically requires programmer intervention.
-
 ## Validate user input to catch adverse conditions very early in request processing
 Always validate user input in a very early stage, even before it reached to the actual controller. It will help you to minimize the exception handling code in your core application logic. It also helps you in making application consistent if there is some error in user input.
  
@@ -186,14 +180,13 @@ public static int getAbsAdd(int x, int y) {
 }
 
 ```
-Alternatively, the addition could be performed using type long and the result of the addition stored in a local variable of type long. This alternate implementation would require a check to ensure that the resulting long can be represented in the range of the type int. Failure of this latter check would indicate that an int version of the addition would have overflowed.
 ## Methods that perform a security check must be declared private or final
 
 Nonfinal member methods that perform security checks can be compromised when a malicious subclass overrides the methods and omits the checks. Consequently, such methods must be declared private or final to prevent overriding.
 
-Noncompliant Code Example
+### Noncompliant Code Example
 This noncompliant code example allows a subclass to override the readSensitiveFile() method and omit the required security check:
-
+```java
 public void readSensitiveFile() {
   try {
     SecurityManager sm = System.getSecurityManager();
@@ -205,6 +198,7 @@ public void readSensitiveFile() {
     // Log exception
   }
 }
+```
 ### Compliant Solution
 This compliant solution prevents overriding of the `readSensitiveFile()` method by declaring it final:
 ```java
