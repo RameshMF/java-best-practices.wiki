@@ -4,19 +4,9 @@
 
 * Do not deviate from the proper signatures of serialization methods
 
-* Sign then seal objects before sending them outside a trust boundary
-
 * Do not serialize unencrypted sensitive data
 
-* Do not allow serialization and deserialization to bypass the security manager
-
 * Do not serialize instances of inner classes
-
-* Make defensive copies of private mutable components during deserialization
-
-* Do not use the default serialized form for classes with implementation-defined invariants
-
-* Minimize privileges before deserializing from a privileged context
 
 * Do not invoke overridable methods from the readObject() method
 
@@ -26,7 +16,7 @@
 
 * Prevent deserialization of untrusted data
 
-* Deserialization methods should not perform potentially dangerous operations
+* Declare an explicit serial version uid in every serialization class you write
 
 ## Enable serialization compatibility during class evolution
 Classes that implement **Serializable** without overriding its functionality are said to be using the default serialized form. Consider using custom serialized form and don’t use the default serialized form.
