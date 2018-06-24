@@ -29,10 +29,12 @@
 * Deserialization methods should not perform potentially dangerous operations
 
 ## Enable serialization compatibility during class evolution
-Once an object of a particular class has been serialized, future refactoring of the class's code often becomes problematic. Specifically, existing serialized forms (encoded representations) become part of the object's published API and must be supported for an indefinite period. This can be troublesome from a security perspective; not only does it promote dead code, it also forces the provider to maintain a compatible codebase for the lifetime of their products.
-
-Classes that implement **Serializable** without overriding its functionality are said to be using the default serialized form. 
-
+Classes that implement **Serializable** without overriding its functionality are said to be using the default serialized form. Consider using custom serialized form and don’t use the default serialized form.
+Once an object of a particular class has been serialized, future refactoring of the class's code often becomes problematic. Specifically, existing serialized forms (encoded representations) become part of the object's published API and must be supported for an indefinite period. 
+```
+1. If the class does not provide a serialVersionUID, the Java Virtual Machine (JVM) 
+assigns it one using implementation-defined methods. 
+```
 ### Noncompliant Code Example
 This noncompliant code example implements a **GameWeapon** class with a **serializable** field called **numOfWeapons** and uses the default serialized form. Any changes to the internal representation of the class can break the existing serialized form.
 ```java
@@ -60,7 +62,7 @@ class GameWeapon implements Serializable {
 }
 ```
 ## Do not deviate from the proper signatures of serialization methods
-Classes that require special handling during object serialization and deserialization must implement special methods with exactly the following signatures [API 2014]:
+Classes that require special handling during object serialization and deserialization must implement special methods with exactly the following signatures:
 ```java
 private void writeObject(java.io.ObjectOutputStream out)
     throws IOException;
@@ -70,86 +72,10 @@ private void readObjectNoData()
     throws ObjectStreamException;
 ```
 
-### Noncompliant Code Example (readObject(), writeObject())
-This noncompliant code example shows a class Ser with a private constructor, indicating that code external to the class should be unable to create instances of it. The class implements java.io.Serializable and defines public readObject() and writeObject() methods. Consequently, untrusted code can obtain the reconstituted objects by using readObject() and can write to the stream by using writeObject().
-
-public class Ser implements Serializable {
-  private final long serialVersionUID = 123456789;
-  private Ser() {
-    // Initialize
-  }
-  public static void writeObject(final ObjectOutputStream stream)
-    throws IOException {
-    stream.defaultWriteObject();
-  }
-  public static void readObject(final ObjectInputStream stream)
-      throws IOException, ClassNotFoundException {
-    stream.defaultReadObject();
-  }
-}
-
-Note that there are two things wrong with the signatures of writeObject() and readObject() in this Noncompliant Code Example: (1) the method is declared public instead of private, and (2) the method is declared static instead of non-static.  Since the method signatures do not exactly match the required signatures, the JVM will not detect the two methods, resulting in failure to use the custom serialized form.
-
-### Compliant Solution (readObject(), writeObject())
-This compliant solution declares the readObject() and writeObject() methods private and nonstatic to limit their accessibility:
-```java
-private void writeObject(final ObjectOutputStream stream)
-    throws IOException {
-  stream.defaultWriteObject();
-}
- 
-private void readObject(final ObjectInputStream stream)
-    throws IOException, ClassNotFoundException {
-  stream.defaultReadObject();
-}
-```
-Reducing the accessibility also prevents malicious overriding of the two methods.
-
-### Noncompliant Code Example (readResolve(), writeReplace())
-This noncompliant code example declares the readResolve() and writeReplace() methods as private:
-```
-class Extendable implements Serializable {
-  private Object readResolve() {
-    // ...
-  }
- 
-  private Object writeReplace() {
-    // ...
-  }
-}
-```
-### Noncompliant Code Example (readResolve(), writeReplace())
-This noncompliant code example declares the readResolve() and writeReplace() methods as static:
-```java
-class Extendable implements Serializable {
-  protected static Object readResolve() {
-    // ...
-  }
- 
-  protected static Object writeReplace() {
-    // ...
-  }
-}
-```
-### Compliant Solution (readResolve(), writeReplace())
-This compliant solution declares the two methods protected while eliminating the static keyword so that subclasses can inherit them:
-```java
-class Extendable implements Serializable {
-  protected Object readResolve() {
-    // ...
-  }
- 
-  protected Object writeReplace() {
-    // ...
-  }
-}
-```
 ## Do not serialize unencrypted sensitive data
-Although serialization allows an object's state to be saved as a sequence of bytes and then reconstituted at a later time, it provides no mechanism to protect the serialized data. An attacker who gains access to the serialized data can use it to discover sensitive information and to determine implementation details of the objects. An attacker can also modify the serialized data in an attempt to compromise the system when the malicious data is deserialized. Consequently, sensitive data that is serialized is potentially exposed, without regard to the access qualifiers (such as the private keyword) that were used in the original code. Moreover, the security manager cannot guarantee the integrity of the deserialized data.
+Although serialization allows an object's state to be saved as a sequence of bytes and then reconstituted at a later time, it provides no mechanism to protect the serialized data. An attacker who gains access to the serialized data can use it to discover sensitive information and to determine implementation details of the objects. An attacker can also modify the serialized data in an attempt to compromise the system when the malicious data is deserialized.
 
-Examples of sensitive data that should never be serialized include cryptographic keys, digital certificates, and classes that may hold references to sensitive data at the time of serialization.
-
-This rule is meant to prevent the unintentional serialization of sensitive information. SER02-J. Sign then seal objects before sending them outside a trust boundary applies to the intentional serialization of sensitive information.
+Examples of sensitive data that should never be serialized include **cryptographic keys**, **digital certificates**, and classes that may hold references to sensitive data at the time of serialization.
 
 ### Noncompliant Code Example
 The data members of class Point are private. Assuming the coordinates are sensitive, their presence in the data stream would expose them to malicious tampering.
@@ -190,12 +116,12 @@ public class Coordinates extends Point {
   }
 }
 ```
-In the absence of sensitive data, classes can be serialized by simply implementing the java.io.Serializable interface. By doing so, the class indicates that no security issues may result from the object's serialization. Note that any derived subclasses also inherit this interface and are consequently serializable. This approach is inappropriate for any class that contains sensitive data.
+The above approach is inappropriate for any class that contains sensitive data.
 
 ### Compliant Solution
 When serializing a class that contains sensitive data, programs must ensure that sensitive data is omitted from the serialized form. This includes suppressing both serialization of data members that contain sensitive data and serialization of references to nonserializable or sensitive objects.
+Make the sensitive data fields as transient so that serialization does not apply to transient fields.
 
-This compliant solution both avoids the possibility of incorrect serialization and protects sensitive data members from accidental serialization by declaring the relevant members as transient so that they are omitted from the list of fields to be serialized by the default serialization mechanism.
 ```java
 public class Point implements Serializable {
  private transient double x; // Declared transient
@@ -235,11 +161,10 @@ public class Coordinates extends Point {
 }
 ```
 ## Do not serialize instances of inner classes
-"An inner class is a nested class that is not explicitly or implicitly declared static" . Serialization of inner classes (including local and anonymous classes) is error prone.  Do not serialize instances of inner classes.
-Serialization of static member classes is permitted.
+1. An inner class is a nested class that is not explicitly or implicitly declared static. Serialization of inner classes (including local and anonymous classes) is error prone. Do not serialize instances of inner classes.
+2. Serialization of static member classes is permitted.
 
 ### Noncompliant Code Example
-
 
 In this noncompliant code example, the fields contained within the outer class are serialized when the inner class is serialized:
 ```java
@@ -252,7 +177,7 @@ public class OuterSer implements Serializable {
 }
 ```
 ### Compliant Solution
-The InnerSer class of this compliant solution deliberately fails to implement the Serializable interface:
+The **InnerSer** class of this compliant solution deliberately fails to implement the Serializable interface:
 ```java
 public class OuterSer implements Serializable {
   private int rank;
@@ -273,5 +198,130 @@ public class OuterSer implements Serializable {
   }
 }
 ```
+## Do not invoke overridable methods from the readObject() method
+The **readObject()** method must not call any overridable methods. Invoking overridable methods from the readObject() method can provide the overriding method with access to the object's state before it is fully initialized. This premature access is possible because, in deserialization, readObject plays the role of object constructor and therefore object initialization is not complete until readObject exits.
+### Noncompliant Code Example
+```java
+This noncompliant code example invokes an overridable method from the readObject() method:
+private void readObject(final ObjectInputStream stream)
+                        throws IOException, ClassNotFoundException {
+  overridableMethod();
+  stream.defaultReadObject();
+}
+ 
+public void overridableMethod() {
+  // ...
+}
+```
+### Compliant Solution
 
-Read more rules on:https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=88487787
+This compliant solution removes the call to the overridable method. When removing such calls is infeasible, declare the method private or final.
+```java
+private void readObject(final ObjectInputStream stream)
+                        throws IOException, ClassNotFoundException {
+  stream.defaultReadObject();
+}
+```
+## Avoid memory and resource leaks during serialization
+Serialization can extend the lifetime of objects, preventing their garbage collection. The **ObjectOutputStream **ensures that each object is written to the stream only once by retaining a reference (or handle) to each object written to the stream. 
+### Noncompliant Code Example
+
+This noncompliant code example reads and serializes data from an external sensor. Each invocation of the readSensorData() method returns a newly created SensorData instance, each containing one megabyte of data. SensorData instances are pure data streams, containing data and arrays but lacking references to other SensorData objects.
+An OutOfMemoryError can occure because the stream remains open while new objects are being written to it.
+```java
+class SensorData implements Serializable {
+  // 1 MB of data per instance!
+  ...
+  public static SensorData readSensorData() {...}
+  public static boolean isAvailable() {...}
+}
+ 
+class SerializeSensorData {
+  public static void main(String[] args) throws IOException {
+    ObjectOutputStream out = null;
+    try {
+      out = new ObjectOutputStream(
+          new BufferedOutputStream(new FileOutputStream("ser.dat")));
+      while (SensorData.isAvailable()) {
+        // Note that each SensorData object is 1 MB in size
+        SensorData sd = SensorData.readSensorData();
+        out.writeObject(sd);
+      }
+    } finally {
+      if (out != null) {
+        out.close();
+      }
+    }
+  }
+}
+```
+### Compliant Solution
+
+This compliant solution takes advantage of the known properties of the sensor data by resetting the output stream after each write. The reset clears the output stream's internal object cache; consequently, the cache no longer maintains references to previously written SensorData objects. The garbage collector can collect SensorData instances that are no longer needed.
+```java
+class SerializeSensorData {
+  public static void main(String[] args) throws IOException {
+    ObjectOutputStream out = null;
+    try {
+      out = new ObjectOutputStream(
+          new BufferedOutputStream(new FileOutputStream("ser.dat")));
+      while (SensorData.isAvailable()) {
+        // Note that each SensorData object is 1 MB in size
+        SensorData sd = SensorData.readSensorData();
+        out.writeObject(sd);
+        out.reset(); // Reset the stream
+      }
+    } finally {
+      if (out != null) {
+        out.close();
+      }
+    }
+  }
+}
+```
+## Prevent overwriting of externalizable objects
+Classes that implement the Externalizable interface must provide the readExternal() and writeExternal() methods. These methods have package-private or public access, and so they can be called by trusted and untrusted code alike. Consequently, programs must ensure that these methods execute only when intended and that they cannot overwrite the internal state of objects at arbitrary points during program execution.
+### Noncompliant Code Example
+
+This noncompliant code example allows any caller to reset the value of the object at any time because the readExternal() method is necessarily declared to be public and lacks protection against hostile callers:
+```java
+public void readExternal(ObjectInput in)
+                         throws IOException, ClassNotFoundException {
+   // Read instance fields
+   this.name = (String) in.readObject();
+   this.UID = in.readInt();
+   // ...
+}
+```
+### Compliant Solution
+
+This compliant solution protects against multiple initialization through the use of a Boolean flag that is set after the instance fields have been populated. It also protects against race conditions by synchronizing on a private lock object.
+```java
+private final Object lock = new Object();
+private boolean initialized = false;
+ 
+public void readExternal(ObjectInput in)
+                         throws IOException, ClassNotFoundException {
+  synchronized (lock) {
+    if (!initialized) {
+      // Read instance fields
+      this.name = (String) in.readObject();
+      this.UID = in.readInt();
+      // ... 
+      initialized = true;
+    } else {
+      throw new IllegalStateException();
+    }
+  }
+}
+```
+## Prevent deserialization of untrusted data
+Deserializing untrusted data can cause Java to create an object of an arbitrary attacker-specified class, provided that the class is available on the classpath specified for the JVM.  
+
+**You should provide parameter less constructors on non-serialized classes designed for inheritance, and if it needs to implement serializable**. When an instance of a class is de-serialized, their constructor is not run, and is the same for all serializable super classes. However, for a non serializable super class, the super class’s non-parameterize (or default) constructor is called, and if not available, an InvalidClassException will be thrown.
+
+**The readObject() method must check the validity of input stream data and make defensive copies of the instance reference fields**, if required, similar to constructors. However the fields should not be final as you need to change their values.
+
+## Declare an explicit serial version uid in every serialization class you write
+A new version of a class will be compatible to the older one only if they have the same serial version uid number. By running the servialver utility on a class version, we can get the automatically generated value of serial version uid for that class.
+
