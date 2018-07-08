@@ -1,4 +1,5 @@
 ## Secure Coding Standard Rules
+
 * Validate method arguments
 
 * Never use assertions to validate method arguments
