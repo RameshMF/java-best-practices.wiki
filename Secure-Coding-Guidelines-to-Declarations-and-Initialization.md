@@ -1,4 +1,4 @@
-## Do not declare more than one variable per declaration
+## 1. Do not declare more than one variable per declaration
 Declaring multiple variables in a single declaration could cause confusion about the types of variables and their initial values. In particular, do not declare any of the following in a single declaration:
 * Variables of different types
 * A mixture of initialized and uninitialized variables
@@ -324,28 +324,108 @@ class Varargs {
   }
 }
 ```
-7. Do not apply public final to constants whose value might change in later releases
+## 7. Do not apply public final to constants whose value might change in later releases
 
-Applicability
-Declaring a value that changes over the lifetime of the software as final may lead to unexpected results.
+### Applicability
+Below are the few rules when to apply this guideline and when not to apply.
+1. Declaring a value that changes over the lifetime of the software as final may lead to unexpected results.
 
-According to §9.3, "Field (Constant) Declarations," of the JLS [JLS 2013], "Every field declaration in the body of an interface is implicitly public, static, and final. It is permitted to redundantly specify any or all of these modifiers for such fields." Therefore, this guideline does not apply to fields defined in interfaces. Clearly, if the value of a field in an interface changes, every class that implements or uses the interface must be recompiled (see MSC53-J. Carefully design interfaces before releasing them for more information).
+1. Every field declaration in the body of an interface is implicitly public, static, and final. It is permitted to redundantly specify any or all of these modifiers for such fields." Therefore, this guideline does not apply to fields defined in interfaces.
 
-Constants declared using the enum type are permitted to violate this guideline.
+1. Constants declared using the enum type are permitted to violate this guideline.
 
-Constants whose value never changes throughout the entire lifetime of the software may be declared as final. For instance, the JLS recommends that mathematical constants be declared final.
+1. Constants whose value never changes throughout the entire lifetime of the software may be declared as final. For instance, the JLS recommends that mathematical constants be declared final.
 
+Let's understand how to apply this guideline with examples.
 
+### Problematic Code Example
+In this noncompliant code example, class Foo in Foo.java declares a field whose value represents the version of the software:
+```java
+class Foo {
+  public static final int VERSION = 1;
+  // ...
+}
+```
+The field is subsequently accessed by class Bar from a separate compilation unit (Bar.java):
+```java
+class Bar {
+  public static void main(String[] args) {
+    System.out.println("You are using version " + Foo.VERSION);
+  }
+}
+```
+When compiled and run, the software correctly prints
+```
+You are using version 1
+```
+But if a developer were to change the value of VERSION to 2 by modifying Foo.java and subsequently recompile Foo.java while failing to recompile Bar.java, the software would incorrectly print
+```
+You are using version 1
+```
+Although recompiling Bar.java solves this problem, a better solution is available.
 
+### Solution Code Example
+Other than for true mathematical constants, we recommend that source code make very sparing use of class variables that are declared static and final. If the read-only nature of final is required, a better choice is to declare a private static variable and a suitable accessor method to get its value.
 
+In this solution code example, the version field in Foo.java is declared private static and accessed by the _getVersion()_ method:
+```java
+class Foo {
+  private static int version = 1;
+  public static final int getVersion() {
+    return version;
+  }
+ 
+  // ...
+}
+```
+The Bar class in Bar.java is modified to invoke the getVersion() accessor method to retrieve the version field from Foo.java:
+```java
+class Bar {
+  public static void main(String[] args) {
+    System.out.println(
+      "You are using version " + Foo.getVersion());
+  }
+}
+```
+In this solution, the private version value cannot be copied into the Bar class when it is compiled, consequently preventing the bug. Note that this transformation imposes little or no performance penalty because most just-in-time (JIT) code generators can inline the getVersion() method at runtime.
 
+## 8. Do not use raw types
+Mixing generically typed code with raw typed code is one common source of heap pollution. Prior to Java 5, all code used raw types. Allowing mixing enabled developers to preserve compatibility between non-generic legacy code and newer generic code. Using raw types with generic code causes most Java compilers to issue "unchecked" warnings but still compile the code.
 
+Let's understand how to apply this guideline with examples.
 
+### Problematic Code Example
+This noncompliant code example compiles but results in heap pollution.  The compiler produces an unchecked warning because a raw argument (the obj parameter in the addToList() method) is passed to the List.add() method. 
+```java
+class ListUtility {
+  private static void addToList(List list, Object obj) {
+    list.add(obj); // unchecked warning
+  }
+ 
+  public static void main(String[] args) {
+    List<String> list = new ArrayList<String> ();
+    addToList(list, 42);
+    System.out.println(list.get(0));  // throws ClassCastException
+  }
+}
+```
+Heap pollution is possible in this case because the parameterized type information is discarded prior to execution.  The call to addToList(list, 42) succeeds in adding an integer to list although it is of type List<String>.  This Java runtime does not throw a _ClassCastException_ until the value is read and has an invalid type (an int rather than a String). In other words, the code throws an exception some time after the execution of the operation that actually caused the error, complicating debugging.
 
-
-
-
-
-
+### Solution Code Example (Parameterized Collection)
+This solution code example enforces type safety by changing the _addToList()_ method signature to enforce proper type checking.
+```java
+class ListUtility {
+  private static void addToList(List<String> list, String str) {
+    list.add(str);     // No warning generated
+  }
+ 
+  public static void main(String[] args) {
+    List<String> list = new ArrayList<String> ();
+    addToList(list, "42");
+    System.out.println(list.get(0));
+  }
+}
+```
+## Reference
 
 https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=88487329
