@@ -231,9 +231,17 @@ class Super {
   }
 }
 ```
-## 7.Preserve the equality contract when overriding the equals() method
+## 7.Preserve the equality contract when overriding the equals() and hashcode() methods
 
-Classes that define an _equals()_ method must also define a _hashCode()_ method . Classes that override the `Object.equals()` method must also override the `Object.hashCode()` method. The **java.lang.Object** class requires that any two objects that compare equal using the `equals()` method must produce the same integer result when the `hashCode()` method is invoked on the objects.
+The usage of hashCode and equals should follow: 
+  1) Override hashCode if equals is overridden.
+
+  2) These two methods must be overridden for elements of a Set since they are used to ensure that no duplicate object will be inserted in Set.
+
+  3) These two methods must be overridden for any object that is used as the key of Map.
+
+Example:
+String can be used as the key of Map since String defines these two methods.
 
 The general contract of hashCode is:
 
