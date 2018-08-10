@@ -59,7 +59,7 @@ public class TestMethodOrder {
 Above code will execute the test methods in the order of their names, sorted in ascending order.
 
 ## Do not skip unit tests
-I got suggestion from many developers saying that Unit tests that are skipped provides no benefit, but still have to be checked out of source control and compiled. Instead of skipping unit tests, remove them from source control.
+Don't skip unit tests, instead of skipping unit tests, remove them from source control.
 
 There are a number of ways to skip unit tests, but you shouldn't use any of them:
 
