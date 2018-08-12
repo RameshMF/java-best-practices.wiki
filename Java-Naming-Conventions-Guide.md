@@ -1,3 +1,5 @@
+https://petroware.no/javastyle.html
+
 ## 3.1 General Naming Conventions
 ### 2. Names representing packages should be in all lower case.
 ```
