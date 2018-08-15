@@ -39,6 +39,7 @@ class Number
 ```
 ## Interface Name
 Interface name should start with an uppercase letter and be an adjective.
+
 Example:
 ```java
 Runnable
@@ -52,7 +53,9 @@ Comparable
 Readable
 ```
 ## Method Name
-* Methods should be verbs, in mixed case with the first letter lowercase, with the first letter of each internal word capitalized (lowerCamelCase).
+
+Methods should be verbs, in mixed case with the first letter lowercase, with the first letter of each internal word capitalized (lowerCamelCase).
+
 Example:
 ```java
 getName()
@@ -63,8 +66,8 @@ print()
 println(),
 ```
 ## Variable Name (Parameter Name, Member Variable, and Local Variable)
-* Variable name should start with lowercase letter.
-* Parameter names, member variable names, and local variable names should be written in lowerCamelCase.
+Variable name should start with lowercase letter. Parameter names, member variable names, and local variable names should be written in lowerCamelCase.
+
 Example:
 ```java
 firstName
@@ -77,12 +80,13 @@ temp
 ```
 ## Constant Variable
 Constant variable names should be written in upper characters separated by underscores. These names should be semantically complete and clear.
+
 Example:
 ```java
 RED, YELLOW, MAX_PRIORITY, MAX_STOCK_COUNT
 ```
 ## Abstract Class Name
-I observed in many standard libraries, the naming conventions used for _Abstract_ class is class names must start with Abstract or Base prefix. This naming convention can vary from organization to organization.
+I observed in many standard libraries, the naming conventions used for _Abstract_ class is class name must start with _Abstract or Base_ prefix. This naming convention can vary from organization to organization.
 Example:
 ```java
 AbstractHibernateDao
@@ -99,7 +103,7 @@ AbstractIdentifiable
 ```
 
 ## Exception Class Name
-I observed in many standard libraries, the naming conventions used for custom Exception Class is Exception class names must end with Exception suffix.
+I observed in many standard libraries, the naming conventions used for custom Exception Class is class name must end with _Exception_ suffix.
 Example:
 ```java
 TransactionException
@@ -135,16 +139,7 @@ Apart from above java standard naming conventions, there are few more naming con
 
 Note that these naming conventions can be varied as per different libraries or organizations.
 
-**1. The terms _get/set_ must be used where an attribute is accessed directly.**
-```java
-employee.getName();
-employee.setName(name);
-
-matrix.getElement(2, 4);
-matrix.setElement(2, 4, value);
-```
-
-**2. _is_ prefix should be used for boolean variables and methods.**
+**_is_ prefix can be used for boolean variables and methods.**
 ```java
 isSet, isVisible, isFinished, isFound, isOpen
 ```
@@ -160,14 +155,17 @@ There are a few alternatives to the is a prefix that fits better in some situati
   boolean canEvaluate();
   boolean shouldAbort = false;
 ```
-**3. The term _compute_ can be used in methods where something is computed.**
+**The term _compute_ can be used in methods where something is computed.**
+
+Example:
 ```java
 valueSet.computeAverage();
 matrix.computeInverse()
 ```
 Give the reader the immediate clue that this is a potential time consuming operation, and if used repeatedly, he might consider caching the result. Consistent use of the term enhances readability.
 
-**4. The term _find_ can be used in methods where something is looked up.**
+**The term _find_ can be used in methods where something is looked up.**
+
 ```java
 vertex.findNearestVertex();
 matrix.findSmallestElement();
@@ -175,32 +173,22 @@ node.findShortestPath(Node destinationNode);
 ```
 Give the reader the immediate clue that this is a simple look up method with a minimum of computations involved. Consistent use of the term enhances readability.
 
-**5. The term _initialize_ can be used where an object or a concept is established.**
+**The term _initialize_ can be used where an object or a concept is established.**
+
 ```java
 printer.initializeFontSet();
 ```
 
-**6. The _Plural_ form can be used on names representing a collection of objects.**
+**The _Plural_ form can be used on names representing a collection of objects.**
+
 ```java
 Collection<Point>  points;
 int[]              values;
 ```
 Enhances readability since the name gives the user an immediate clue of the type of the variable and the operations that can be performed on its elements.
 
-**7. Associated constants (final variables) should be prefixed by a common type name.**
-final int  COLOR_RED   = 1;
-final int  COLOR_GREEN = 2;
-final int  COLOR_BLUE  = 3;
-This indicates that the constants belong together, and what concept the constants represents. An alternative to this approach is to put the constants inside an interface effectively prefixing their names with the name of the interface:
+**Generic variables should have the same name as their type.**
 
-  interface Color
-  {
-    final int RED   = 1;
-    final int GREEN = 2;
-    final int BLUE  = 3;
-  }
-
-**8. Generic variables should have the same name as their type.**
 Example:
 ```java
 void setTopic(Topic topic) // NOT: void setTopic(Topic value)
@@ -210,7 +198,8 @@ void setTopic(Topic topic) // NOT: void setTopic(Topic value)
 void connect(Database database) // NOT: void connect(Database db)
                                 // NOT: void connect(Database oracleDB)
 ```
-**9. The name of the object is implicit, and should be avoided in a method name.**
+**The name of the object is implicit, and should be avoided in a method name.**
+
 Example:
 ```java
 line.getLength();   // NOT: line.getLineLength();
