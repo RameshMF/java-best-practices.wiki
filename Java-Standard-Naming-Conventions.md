@@ -1,9 +1,7 @@
 ## Package Name
 A package should be named in lowercase characters. There should be only one English word after each dot.
 
-Package naming convention used by Oracle for the Java core packages. The initial package name representing the domain name must be in lower case.
-
-The prefix of a unique package name is always written in all-lowercase ASCII letters and should be one of the top-level domain names, like com, edu, gov, mil, net, org.
+The prefix of a unique package name is always written in all-lowercase ASCII letters and should be one of the top-level domain names, like _com, edu, gov, mil, net, org_.
 
 Example:
 ```java
@@ -11,49 +9,120 @@ package org.springframework.core.convert;
 package org.hibernate.criterion;
 package org.springframework.boot.actuate.audit;
 package org.apache.tools.ant.dispatch;
+```
+Package naming convention used by Oracle for the Java core packages. The initial package name representing the domain name must be in lower case.
+```java
 package java.lang;
 package java.util;
 ```
-
 ## Class Name
 Class names should be nouns in UpperCamelCase (in mixed case with the first letter of each internal word capitalized).
-Use whole words and must avoid acronyms and abbreviations.
+Try to keep your class names simple and descriptive. Use whole words-avoid acronyms and abbreviations (unless the abbreviation is much more widely used than the long form, such as URL or HTML).
+
 Example:
 ```java
-String, Color, Button, System, Thread
+class Employee
+class Student
+class EmployeeDao
+class CompanyService
+```
+The class naming convention used by Oracle for the Java core packages.
+```java
+class String
+class Color
+class Button
+class System
+class Thread
+class Character
+class Compiler
+class Number
 ```
 ## Interface Name
 Interface name should start with an uppercase letter and be an adjective.
 Example:
 ```java
-Runnable, Remote, ActionListener
+Runnable
+Remote
+ActionListener
+Appendable
+AutoCloseable
+CharSequence
+Cloneable
+Comparable
+Readable
 ```
 ## Method Name
-* Names representing methods must contain a verb and written in mixed case starting with lower case.
+* Methods should be verbs, in mixed case with the first letter lowercase, with the first letter of each internal word capitalized (lowerCamelCase).
 Example:
 ```java
-getName(), computeTotalWidth(),actionPerformed(), main(), print(), println(),
+getName()
+computeTotalWidth()
+actionPerformed()
+main()
+print()
+println(),
 ```
 ## Variable Name (Parameter Name, Member Variable, and Local Variable)
 * Variable name should start with lowercase letter.
 * Parameter names, member variable names, and local variable names should be written in lowerCamelCase.
 Example:
 ```java
-firstName, orderNumber, lastName, phoneNo, id
+firstName
+orderNumber
+lastName
+phoneNo
+id
+counter
+temp
 ```
 ## Constant Variable
 Constant variable names should be written in upper characters separated by underscores. These names should be semantically complete and clear.
 Example:
 ```java
-RED, YELLOW, MAX_PRIORITY,MAX_STOCK_COUNT
+RED, YELLOW, MAX_PRIORITY, MAX_STOCK_COUNT
 ```
 ## Abstract Class Name
-I observed in many standard libraries, the naming conventions used for Abstract class is Abstract class names must start with Abstract or Base.
+I observed in many standard libraries, the naming conventions used for _Abstract_ class is class names must start with Abstract or Base prefix. This naming convention can vary from organization to organization.
 Example:
+```java
+AbstractHibernateDao
+AbstractCommonDao
+AbstractBase
+```
+Let's take an example from Spring Framework.
+Example:
+```java
+AbstractBean
+AbstractBeanDefinition
+AbstractUrlBasedView
+AbstractIdentifiable
+```
 
 ## Exception Class Name
-I observed in many standard libraries, the naming conventions used for custom Exception Class is Exception class names must end with Exception sufix.
+I observed in many standard libraries, the naming conventions used for custom Exception Class is Exception class names must end with Exception suffix.
 Example:
+```java
+TransactionException
+SQLDataException
+ResourceNotFountException
+ResourceAlreadyExistException
+```
+The exception class naming convention used by Oracle for the Java core packages.
+```java
+ArithmeticException
+ArrayIndexOutOfBoundsException
+ArrayIndexOutOfBoundsException
+ClassNotFoundException
+CloneNotSupportedException
+EnumConstantNotPresentException
+Exception
+IllegalAccessException
+IllegalArgumentException
+IllegalMonitorStateException
+IllegalStateException
+IllegalThreadStateException
+IndexOutOfBoundsException
+```
 
 ## Enum Class Members Name
 Enum Class members should be spelled out in upper case words, separated by underlines.
@@ -62,9 +131,9 @@ Example:
 START,RUNNING,STOP,END,MAX_LENGTH,MIN_LENGTH,ERROR_RESPONSE
 ```
 ## Specific Naming Conventions(Good to know)
-Apart from above java standard naming conventions, there are few more naming conventions would be follwed in many standard libraries such as Spring, Apache, Hibernate etc.
+Apart from above java standard naming conventions, there are few more naming conventions would be followed in many standard libraries such as Spring, Apache, Hibernate etc.
 
-These naming conventions can be vary as per different libraries or organizations.
+Note that these naming conventions can be varied as per different libraries or organizations.
 
 **1. The terms _get/set_ must be used where an attribute is accessed directly.**
 ```java
@@ -74,19 +143,18 @@ employee.setName(name);
 matrix.getElement(2, 4);
 matrix.setElement(2, 4, value);
 ```
-Common practice in the Java community and the convention used by Oracle for the Java core packages.
 
 **2. _is_ prefix should be used for boolean variables and methods.**
 ```java
 isSet, isVisible, isFinished, isFound, isOpen
 ```
-This is the naming convention for boolean methods and variables used by Oracle for the Java core packages. Using the is prefix solves a common problem of choosing bad boolean names like status or flag. isStatus or isFlag simply doesn't fit, and the programmer is forced to chose more meaningful names.
+This is the naming convention for boolean methods and variables used by Oracle for the Java core packages. Using the is prefix solves a common problem of choosing bad boolean names like status or flag. _isStatus_ or _isFlag_ simply doesn't fit, and the programmer is forced to chose more meaningful names.
 
 Setter methods for boolean variables must have set prefix as in:
 ```java
   void setFound(boolean isFound);
 ```
-There are a few alternatives to the is prefix that fits better in some situations. These are has, can and should prefixes:
+There are a few alternatives to the is a prefix that fits better in some situations. These have, can and should prefixes:
 ```java
   boolean hasLicense();
   boolean canEvaluate();
@@ -112,7 +180,7 @@ Give the reader the immediate clue that this is a simple look up method with a m
 printer.initializeFontSet();
 ```
 
-**6. _Plural_ form can be used on names representing a collection of objects.**
+**6. The _Plural_ form can be used on names representing a collection of objects.**
 ```java
 Collection<Point>  points;
 int[]              values;
