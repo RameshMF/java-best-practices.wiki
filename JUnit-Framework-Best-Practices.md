@@ -1,5 +1,6 @@
-## Organizing Tests
+In this article, we will discuss JUnit Framework best practices. This article belongs to my favorite Java Best Practices Series category.
 
+## How to organize Tests(JUnit Java files)
 The better way is to place the tests in a separate parallel directory structure with package alignment.
 Example:
 ```
@@ -10,22 +11,22 @@ Example:
     │   │   └── com
     │   │       └── javadevelopersguide
     │   │           └── junit
-    │   │               └── BasicSalaryCalculator.java
+    │   │               └── Calculator.java
     │   ├── resources
     └── test
         ├── java
         │   └── com
         │       └── javadevelopersguide
         │           └── junit
-        │               └── BasicSalaryCalculatorTest.java
+        │               └── CalculatorTest.java
         └── resources
 ```
 
-Related developers guide you may refer:
+If you are new to JUnit Framework then we suggest you walk-through our top JUnit developers guide here:
 
-[JUnit 4 Developer Guide](http://java-developers-guide.blogspot.com/p/junit-4.html)
+[JUnit 4 Developer Guide](http://www.javaguides.net/p/junit-4.html)
 
-[JUnit 5 Developer Guide](http://java-developers-guide.blogspot.com/p/junit-5.html)
+[JUnit 5 Developer Guide](http://www.javaguides.net/p/junit-5.html)
 
 ## Don't assume the order in which tests within a test case run
 
@@ -34,6 +35,9 @@ By default, JUnit executes tests in any order. To change the test execution orde
 **@FixMethodOrder(MethodSorters.JVM):** Leaves the test methods in the order returned by the JVM. This order may vary from run to run.
 
 **@FixMethodOrder(MethodSorters.NAME_ASCENDING):** Sorts the test methods by method name, in lexicographic order.
+
+Let's demonstrates this best practice by simple example.
+
 ```java
 import org.junit.FixMethodOrder;
 import org.junit.Test;
@@ -68,6 +72,8 @@ There are a number of ways to skip unit tests, but you shouldn't use any of them
 * Do not use the Maven Surefire Plugin's skipTests property.
 * Do not use the Maven Surefire Plugin's excludes property.
 
+You can disable the test using JUnit 5 Disabled annotation.
+
 ## Each unit test method should perform exactly one assertion
 
 There are two reasons to aim for each unit test to have exactly one assertion:
@@ -90,8 +96,9 @@ Ordering the parameters correctly ensures that JUnit's messages are accurate.
 
 ## Use @Before and @After annotations
 
-Don't initialize the object's in constructor instead use @Before and @After annotations to setup and destroy the objects.
-check out [JUnit 5 Standard Test Class Basic Template](http://java-developers-guide.blogspot.com/2018/07/junit-5-standard-test-class-basic-template1.html) 
+Don't initialize the object's in the constructor instead use _@Before_ and _@After_ annotation to set up and destroy the objects.
+
+Check out [JUnit 5 Standard Test Class Basic Template](http://www.javaguides.net/2018/07/junit-5-standard-test-class-basic-template1.html). You can copy/paste and edit these templates to suit your coding style.
 
 ## JUnit Test Naming Conventions
 Developers prefer different naming Conventions to name their test cases.
@@ -129,7 +136,7 @@ Refer these articles for more reference:
 [https://www.petrikainulainen.net/programming/testing/writing-clean-tests-naming-matters/](https://www.petrikainulainen.net/programming/testing/writing-clean-tests-naming-matters/)
 
 ## Create unit tests that target exceptions
-If some of your test cases, which expect the exceptions to be thrown from application, use “expected” attribute like this. try avoiding catching exception in catch block and using fail/ or asset method to conclude the test.
+If some of your test cases, which expect the exceptions to be thrown from an application, use “expected” attribute like this. try avoiding catching exception in catch block and using fail/ or asset method to conclude the test.
 ```java
 @Test(expected=SomeDomainSpecificException.SubException.class)
 ```
@@ -158,7 +165,7 @@ public class SuiteTest {
 
 }
 ```
-Read more on : [Aggregating Tests in Suites](http://java-developers-guide.blogspot.com/2018/07/junit-4-aggregating-tests-in-suites.html)
+Read more on [Aggregating Tests in Suites](http://java-developers-guide.blogspot.com/2018/07/junit-4-aggregating-tests-in-suites.html)
 
 ## Migrate from JUnit 4 to JUnit 5
 I believe that maintaining libraries up-to date is very important.
@@ -173,14 +180,14 @@ Read more about migration from JUnit 4 to JUnit 5 on
 http://www.baeldung.com/junit-5-migration
 
 These are the few major best practices or better design of writing JUnit test cases.
-There are also few guidelines I referred from few sites:
+There are also few guidelines I referred from a few sites:
 * Ensure that test code is separated from production code
 * Do not print anything out in unit tests
 * Do not use static members in a test class. If you have used then re-initialize for each test case
 * All methods, regardless of visibility, should have appropriate unit tests
 * Write tests for methods that have the fewest dependencies first, and work your way up
 
-There are few sites which provides good idea about writing better JUnit test casese:
+There are few sites which provide a good idea about writing better JUnit test cases:
 
 https://www.petrikainulainen.net/programming/testing/writing-clean-tests-naming-matters/
 https://dzone.com/articles/7-popular-unit-test-naming
