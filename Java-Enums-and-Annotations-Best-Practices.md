@@ -12,6 +12,7 @@ JAVA supports two special-purpose families of reference types: a kind of class c
 ## Use enums instead of int constants
 An enum type is a special data type that enables for a variable to be a set of predefined constants. The variable must be equal to one of the values that have been predefined for it. Common examples include compass directions (values of NORTH, SOUTH, EAST, and WEST), the days of the week.
 
+### What is a problem with using int constants?
 Before enum types were added to the language, a common pattern for representing enumerated types was to declare a group of
 named int constants, one for each member of the type:
 ```java
@@ -34,6 +35,7 @@ From the above code, we can find int enum pattern is very deficient in following
 
 You may encounter a variant of this pattern in which String constants are used in place of int constants. This variant, known as the String enum pattern, is even less desirable. While it does provide printable strings for its constants, it can lead naive users to hard-code string constants into client code instead of using field names.
 
+### What is the solution?
 Java provides an alternative that avoids all the shortcomings of the int and string enum patterns and provides many added benefits. It is the enum type. Here’s how it looks in its simplest form:
 ```java
     public enum Apple {
@@ -52,7 +54,7 @@ Java provides an alternative that avoids all the shortcomings of the int and str
 - Provide implementations of Object methods
 - Implement Comparable, Serializable
 
-Let's look at rich enum type with Planet as example. To associate data with enum constants, declare instance fields and write a constructor that takes the data and stores it in the fields.Enums are by their nature immutable, so all fields should be final. Fields can be public, but it is better to make them private and provide public accessors.
+Let's look at rich enum type with Planet as an example. To associate data with enum constants, declare instance fields and write a constructor that takes the data and stores it in the fields. Enums are by their nature immutable, so all fields should be final. Fields can be public, but it is better to make them private and provide public accessors.
 
 This program takes the earth weight of an object (in any unit) and prints a nice table of the object’s weight on all eight planets (in the same unit):
 ```java
@@ -122,10 +124,11 @@ Your Weight on SATURN is 186.46496971259847
 Your Weight on URANUS is 158.3497094835828
 Your Weight on NEPTUNE is 198.84611594678634
 ```
-From the above explaination, i can conclude that the advantages of enum types over int constants are compelling. Enums are more readable, safer, and more powerful.
+From the above explanation, I would like to conclude as advantages of enum types over int constants are compelling. Enums are more readable, safer, and more powerful.
 
 ## Use instance fields instead of ordinals
 As we know that Enum type have a _ordinal()_ method which returns the ordinal of this enumeration constant (its position in its enum declaration, where the initial constant is assigned an ordinal of zero). Most programmers will have no use for this method. It is designed for use by sophisticated enum-based data structures, such as java.util.EnumSet and java.util.EnumMap.
+### What is the problem using ordinals?
 Sometime programmers may be tempted to derive an associated int value from the ordinal. For example:
 ```java
 // Abuse of ordinal to derive an associated value - DONT DO THIS
@@ -139,6 +142,7 @@ Sometime programmers may be tempted to derive an associated int value from the o
     }
 ```
 While the above code enum works, it is a maintenance nightmare. If the constants are reordered, the _numMusicians_ method will break. If you want to add a second enum constant associated with an int value that you’ve already used, you’re out of luck.
+### What is the solution?
 We can solve this problem with a simple solution. Never derive a value associated with an enum from its ordinal; store it in an instance field instead. For example:
 ```java
 public enum Ensemble {
@@ -158,6 +162,7 @@ public enum Ensemble {
 ```
 From above explanation, we can conclude here as most programmers will have no use for this method. It is designed for use by general-purpose enumbased data structures such as EnumSet and EnumMap.
 ## Use EnumSet instead of bit fields
+### What is the problem using bit fields?
 If the elements of an enumerated type are used primarily in sets, it is traditional to use the int enum pattern, assigning a different power of 2 to each constant. For example:
 ```java
 // Bit field enumeration constants - OBSOLETE!
@@ -182,7 +187,8 @@ This representation lets us use the bitwise OR operation to combine several cons
 ```java
 text.applyStyles(STYLE_BOLD | STYLE_ITALIC);
 ```
-The EnumSet class is used to efficiently represent sets of values drawn from a single enum type. This class implements the Set interface. Each EnumSet is represented as a bit vector. Internally, the EnumSet is represented as a bit vector.If the enum type has 64 or fewer elements, the entire EnumSet is represented with a single long, so its performance is comparable to a bit field
+### What is the solution?
+We can use EnumSet class to solve this proble. The EnumSet class is used to efficiently represent sets of values drawn from a single enum type. This class implements the Set interface. Each EnumSet is represented as a bit vector. Internally, the EnumSet is represented as a bit vector.If the enum type has 64 or fewer elements, the entire EnumSet is represented with a single long, so its performance is comparable to a bit field
 
 ```java
 import java.util.EnumSet;
@@ -263,6 +269,10 @@ Value - >Its Friday!!
 Value - >Its Saturday!!
 ```
 ## Emulate extensible enums with interfaces
+
+## Prefer annotations to name patterns
+### What is problem with naming patterns?
+
 As we know that a long time, it was common to use naming patterns to indicate some program demanded special treatment by a tool or framework. For example, JUnit testing framework required users to name test methods beginning their names with characters 'test'. Below are the disadvantage of using naming patterns:
 - Suppose you accidentally have _tsetSafetyOverride()_ method instead of testSafetyOverride() method. JUnit wouldn't complain, but wouldn't execute the test either leading to false security.
 - No way to ensure they are used only in appropriate ways
