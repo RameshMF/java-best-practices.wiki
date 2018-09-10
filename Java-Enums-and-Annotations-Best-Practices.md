@@ -1,5 +1,14 @@
 JAVA supports two special-purpose families of reference types: a kind of class called an enum type, and a kind of interface called an annotation type. This article discusses best practices for using these type families.
 
+1. Use enums instead of int constants
+1. Use instance fields instead of ordinals
+1. Use EnumSet instead of bit fields
+1. Use EnumMap instead of ordinal indexing
+1. Emulate extensible enums with interfaces
+1. Prefer annotations to naming patterns
+1. Consistently use the Override annotation
+1. Use marker interfaces to define types
+
 ## Use enums instead of int constants
 An enum type is a special data type that enables for a variable to be a set of predefined constants. The variable must be equal to one of the values that have been predefined for it. Common examples include compass directions (values of NORTH, SOUTH, EAST, and WEST), the days of the week.
 
