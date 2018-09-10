@@ -1,0 +1,256 @@
+JAVA supports two special-purpose families of reference types: a kind of class called an enum type, and a kind of interface called an annotation type. This article discusses best practices for using these type families.
+
+## Use enums instead of int constants
+An enum type is a special data type that enables for a variable to be a set of predefined constants. The variable must be equal to one of the values that have been predefined for it. Common examples include compass directions (values of NORTH, SOUTH, EAST, and WEST), the days of the week.
+
+Before enum types were added to the language, a common pattern for representing enumerated types was to declare a group of
+named int constants, one for each member of the type:
+```java
+    // int enum pattern - deficient!
+    public static final int APPLE_FUJI          = 0;
+    public static final int APPLE_PIPPIN        = 1;
+    public static final int APPLE_GRANNY_SMITH  = 2;
+    public static final int ORANGE_NAVEL        = 0;
+    public static final int ORANGE_TEMPLE       = 1;
+    public static final int ORANGE_BLOOD        = 2;
+```
+This technique, known as the int enum pattern, has many shortcomings.
+
+From the above code, we can find int enum pattern is very deficient in following different way:
+- No way of type safety and no convenience.
+- The compiler won't complain if you pass an apple to a method that expects an orange
+- int enums are compile-time constants. They are compiled into the clients that use them.
+- If the int associated with an enum constant is changed, its clients must be recompiled.
+- no easy to translate int enum constants into printable strings (all you see is a number)
+
+You may encounter a variant of this pattern in which String constants are used in place of int constants. This variant, known as the String enum pattern, is even less desirable. While it does provide printable strings for its constants, it can lead naive users to hard-code string constants into client code instead of using field names.
+
+Java provides an alternative that avoids all the shortcomings of the int and string enum patterns and provides many added benefits. It is the enum type. Here’s how it looks in its simplest form:
+```java
+    public enum Apple {
+        FUJI, PIPPIN, GRANNY_SMITH
+    }
+
+    public enum Orange {
+        NAVEL, TEMPLE, BLOOD
+    }
+```
+ Java's enum types are full-fledged classes, more powerful than in other languages. Below are list of advantages using Enum Type:
+- They're classes that export one instance for each enum constant via a public static final field.
+- They are a generalization of singletons
+- Enums provide compile-time type safety
+- You can translate enums into printable strings by calling toString() method
+- Provide implementations of Object methods
+- Implement Comparable, Serializable
+
+Let's look at rich enum type with Planet as example. To associate data with enum constants, declare instance fields and write a constructor that takes the data and stores it in the fields.Enums are by their nature immutable, so all fields should be final. Fields can be public, but it is better to make them private and provide public accessors.
+
+This program takes the earth weight of an object (in any unit) and prints a nice table of the object’s weight on all eight planets (in the same unit):
+```java
+public enum Planet {
+	MERCURY(3.302e+23, 2.439e6),
+	VENUS(4.869e+24, 6.052e6),
+	EARTH(5.975e+24, 6.378e6),
+	MARS(6.419e+23, 3.393e6),
+	JUPITER(1.899e+27, 7.149e7),
+	SATURN(5.685e+26, 6.027e7),
+	URANUS(8.683e+25, 2.556e7),
+	NEPTUNE(1.024e+26, 2.477e7);
+
+	private final double mass;
+	private final double radius;
+	private final double surfaceGravity;
+
+	// universal gravitational constant in m^3 / kg s^2
+	private static final double G = 6.67300E-11;
+
+	Planet(double mass, double radius) {
+		this.mass = mass;
+		this.radius = radius;
+		surfaceGravity = G * mass / (radius * radius);
+	}
+
+	public double getMass() {
+		return mass;
+	}
+
+	public double getRadius() {
+		return radius;
+	}
+
+	public double getSurfaceGravity() {
+		return surfaceGravity;
+	}
+
+	public double surfaceweight(double mass) {
+		return mass * surfaceGravity;
+	}
+	
+	private static void testWeight() {
+		double earthWeight = 175.0;
+		double mass = earthWeight / Planet.EARTH.getSurfaceGravity();
+
+		System.out.println("Your earth weight = " + earthWeight);
+		for(Planet p : Planet.values()) {
+			System.out.println("Your Weight on " + p.toString() + " is " + p.surfaceweight(mass));
+		}
+	}
+
+	public static void main(String[] args) {
+		testWeight();
+	}
+}
+```
+Output:
+```
+Your earth weight = 175.0
+Your Weight on MERCURY is 66.13367201195054
+Your Weight on VENUS is 158.38392626475218
+Your Weight on EARTH is 175.0
+Your Weight on MARS is 66.43069946746834
+Your Weight on JUPITER is 442.6939017602279
+Your Weight on SATURN is 186.46496971259847
+Your Weight on URANUS is 158.3497094835828
+Your Weight on NEPTUNE is 198.84611594678634
+```
+From the above explaination, i can conclude that the advantages of enum types over int constants are compelling. Enums are more readable, safer, and more powerful.
+
+## Use instance fields instead of ordinals
+As we know that Enum type have a _ordinal()_ method which returns the ordinal of this enumeration constant (its position in its enum declaration, where the initial constant is assigned an ordinal of zero). Most programmers will have no use for this method. It is designed for use by sophisticated enum-based data structures, such as java.util.EnumSet and java.util.EnumMap.
+Sometime programmers may be tempted to derive an associated int value from the ordinal. For example:
+```java
+// Abuse of ordinal to derive an associated value - DONT DO THIS
+    public enum Ensemble1 {
+        SOLO, DUET, TRIO, QUARTET, QUINTET,
+        SEXTET, SEPTET, OCTET, NONET, DECTET;
+
+        public int numMusicians() {
+            return ordinal() + 1;
+        }
+    }
+```
+While the above code enum works, it is a maintenance nightmare. If the constants are reordered, the _numMusicians_ method will break. If you want to add a second enum constant associated with an int value that you’ve already used, you’re out of luck.
+We can solve this problem with a simple solution. Never derive a value associated with an enum from its ordinal; store it in an instance field instead. For example:
+```java
+public enum Ensemble {
+	SOLO(1), DUET(2), TRIO(3), QUARTET(4), QUINTET(5),
+	SEXTET(6), SEPTET(7), OCTET(8), DOUBLE_QUARTET(8),
+	NONET(9), DECTET(10), TRIPLE_QUARTET(12);
+
+	private final int numMusicians;
+	Ensemble(int n) {
+		this.numMusicians = n;
+	}
+
+	public int numMusicians() {
+		return numMusicians;
+	}
+}
+```
+From above explanation, we can conclude here as most programmers will have no use for this method. It is designed for use by general-purpose enumbased data structures such as EnumSet and EnumMap.
+## Use EnumSet instead of bit fields
+If the elements of an enumerated type are used primarily in sets, it is traditional to use the int enum pattern, assigning a different power of 2 to each constant. For example:
+```java
+// Bit field enumeration constants - OBSOLETE!
+public static class Text {
+	public static final int STYLE_BOLD              = 1 << 0; // 1
+	public static final int STYLE_ITALIC            = 1 << 1; // 2
+	public static final int STYLE_UNDERLINE         = 1 << 2; // 4
+	public static final int STYLE_STRIKE_THROUGH    = 1 << 3; // 8
+
+	public Text() {
+
+	}
+
+	// parameter is bitwise OR of zero or more STYLE_ constants
+	public void applyStyles(int styles) {
+		// hard to interpret a bit field
+		// no easy way to iterate over all of the elements represented by a bit field
+	}
+}
+```
+This representation lets us use the bitwise OR operation to combine several constants into a set, known as a bit field:
+```java
+text.applyStyles(STYLE_BOLD | STYLE_ITALIC);
+```
+The EnumSet class is used to efficiently represent sets of values drawn from a single enum type. This class implements the Set interface. Each EnumSet is represented as a bit vector. Internally, the EnumSet is represented as a bit vector.If the enum type has 64 or fewer elements, the entire EnumSet is represented with a single long, so its performance is comparable to a bit field
+
+```java
+import java.util.EnumSet;
+
+import java.util.Set;
+
+public class ExampleEnumSet {
+	/** EnumSet - a modern replacement for bit fields. */
+	public static class TextEnumSet {
+		public enum Style {
+			BOLD, ITALIC, UNDERLINE, STRIKETHROUGH;
+		}
+
+		/** Any set can be passed but EnumSet is best. */
+		public void applyStyles(Set<Style> styles) {
+		}
+	}
+
+	public static void main(String[] args) {
+		TextEnumSet t2 = new TextEnumSet();
+		t2.applyStyles(EnumSet.of(TextEnumSet.Style.BOLD, TextEnumSet.Style.ITALIC));
+	}
+}
+```
+EnumSet class is explained in detail on this article ....
+## Use EnumMap instead of ordinal indexing
+EnumMap is a specialized Map implementation for use with enum type keys. All of the keys in an enum map must come from a single enum type that is specified, explicitly or implicitly, when the map is created. Enum maps are represented internally as arrays. This representation is extremely compact and efficient. 
+
+It is rarely appropriate to use ordinals to index into arrays: use EnumMap instead. If the relationship you are representing is multidimensional, use _EnumMap<..., EnumMap<...>>_. This is a special case of the general principle that application programmers should rarely, if ever, use Enum.ordinal.
+
+Below program demonstrate the usage of EnumMap:
+```java
+import java.util.EnumMap;
+import java.util.Map.Entry;
+
+/**
+ * EnumMap Demonstration Example
+ * @author Ramesh Fadatare
+ *
+ */
+public class EnumMapExample {
+     enum Days {
+         SUNDAY, MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY;
+     }
+
+     public static void main(final String[] args) {
+         final EnumMap<Days, String> enumMap = new EnumMap<>(Days.class);
+         enumMap.put(Days.SUNDAY, "Its Sunday!!");
+         enumMap.put(Days.MONDAY, "Its Monday!!");
+         enumMap.put(Days.TUESDAY, "Its Tuesday!!");
+         enumMap.put(Days.WEDNESDAY, "Its Wednesday!!");
+         enumMap.put(Days.THURSDAY, "Its Thursday!!");
+         enumMap.put(Days.FRIDAY, "Its Friday!!");
+         enumMap.put(Days.SATURDAY, "Its Saturday!!");
+  
+         for(final Entry<Days, String> entry : enumMap.entrySet()){
+             System.out.println(" Key -> " + entry.getKey().SUNDAY);
+             System.out.println("Value - >" + entry.getValue());
+         }
+     }
+}
+```
+Output:
+```
+ Key -> SUNDAY
+Value - >Its Sunday!!
+ Key -> SUNDAY
+Value - >Its Monday!!
+ Key -> SUNDAY
+Value - >Its Tuesday!!
+ Key -> SUNDAY
+Value - >Its Wednesday!!
+ Key -> SUNDAY
+Value - >Its Thursday!!
+ Key -> SUNDAY
+Value - >Its Friday!!
+ Key -> SUNDAY
+Value - >Its Saturday!!
+```
+## Emulate extensible enums with interfaces
