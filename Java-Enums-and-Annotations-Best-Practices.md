@@ -382,3 +382,114 @@ public class ExceptionTestDemo {
 There is simply no reason to use naming patterns when you can use annotations instead. Most programmers should use the
 predefined annotation types that Java provides. Also, consider using the annotations provided by your IDE or static analysis tools. Such annotations can improve the quality of the diagnostic information provided by these tools.
 
+## Consistently use the Override annotation
+The most important annotation provided by Java library is @Override annotation.This annotation can be used only on method declarations, and it indicates that the annotated method declaration overrides a declaration in a supertype. If you consistently use this annotation, it will protect you from a large class of nefarious bugs.
+Let's first discuss what is problem without using @Override annotation and what is solution using @Override annotation.
+## What is problem without using @Override annotation?
+Consider the below program prints a size of 260 when it should only print 26, because a Set cannot have duplicates inside of it. The class below was intended to override the equals() , however this was only overloading it. by default, the equals() method tests for object identity like the == operator.
+```java
+public class Bigram {
+
+    private final char first;
+    private final char second;
+
+    public Bigram(char first, char second) {
+        this.first = first;
+        this.second = second;
+    }
+
+    // The bug is here! equals(), if overrided correctly takes an Object as parameter
+    public boolean equals(Bigram b) {
+        return b.first == first && b.second == second;
+    }
+
+    public int hashCode() {
+        return 31 * first + second;
+    }
+
+    public static void main(String[] args) {
+        Set<Bigram> s = new HashSet<Bigram>();
+        for(int i = 0; i < 10 ; i++) {
+            for(char ch = 'a'; ch <= 'z'; ch++) {
+                s.add(new Bigram(ch, ch));
+            }
+        }
+
+        System.out.println(s.size()); // size is 260
+    }
+}
+```
+Output:
+```
+260
+```
+As you can see, output to totally wrong.
+What is the solution?
+The solution is very simple you should use the Override annotation on every method declaration that you believe to override a superclass declaration.
+Let's re write above program and use Override annotation wherever required:
+```java
+public class Bigram {
+
+    private final char first;
+    private final char second;
+
+    public Bigram(char first, char second) {
+        this.first = first;
+        this.second = second;
+    }
+
+    // The bug is here! equals(), if overrided correctly takes an Object as parameter
+    @Override
+    public boolean equals(Object b) {
+    	Bigram bigram = (Bigram) b;
+        return bigram.first == first && bigram.second == second;
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * first + second;
+    }
+
+    
+    public static void main(String[] args) {
+        Set<Bigram> s = new HashSet<Bigram>();
+        for(int i = 0; i < 10 ; i++) {
+            for(char ch = 'a'; ch <= 'z'; ch++) {
+                s.add(new Bigram(ch, ch));
+            }
+        }
+
+        System.out.println(s.size()); // size is 260
+    }
+}
+```
+Let's execute the above program will print below output:
+```
+26
+```
+Note that the output is correct. We can and should also use Override annotation on declarations from interfaces.
+Modern IDEs provide another reason to use Override annotation. Some have CODE INSPECTIONS. If you enable the appropriate code inspection, the IDE will generate a warning if you have a method that doesnt have an Override annotation but does override a superclass.
+
+I would like to conclude here as the compiler can protect you from a great many errors if you use the Override annotation on every method declaration that you believe to override a supertype declaration, with one exception.
+
+## Use marker interfaces to define types
+A marker interface is an interface that contains no method declarations but merely designates (or “marks”) a class that implements the interface as having some property. For example, consider the Serializable interface. By implementing this interface, a class indicates that its instances can be written to an ObjectOutputStream (or  “serialized”).
+
+Marker Interfaces have 2 advantages over marker annotations
+- Define a type that is implemented by instances of the marked class, while marker annotations do not
+- Can be targeted more precisely.
+
+Let's see the sample source code of Serializable interface from Java Library:
+```java
+ *
+ * @see java.io.ObjectOutputStream
+ * @see java.io.ObjectInputStream
+ * @see java.io.ObjectOutput
+ * @see java.io.ObjectInput
+ * @see java.io.Externalizable
+ * @since   JDK1.1
+ */
+public interface Serializable {
+}
+```
+I would like to conclude this best practice as marker interfaces and marker annotations both have their uses. If you want to define a type that does not have any new methods associated with it, a marker interface is the way to go. If you want to mark program elements other than classes and interfaces or to fit the marker into a framework that already makes heavy use of annotation types, then a marker annotation is the correct choice. 
