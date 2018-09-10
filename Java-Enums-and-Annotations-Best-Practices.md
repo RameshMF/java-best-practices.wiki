@@ -263,3 +263,112 @@ Value - >Its Friday!!
 Value - >Its Saturday!!
 ```
 ## Emulate extensible enums with interfaces
+As we know that a long time, it was common to use naming patterns to indicate some program demanded special treatment by a tool or framework. For example, JUnit testing framework required users to name test methods beginning their names with characters 'test'. Below are the disadvantage of using naming patterns:
+- Suppose you accidentally have _tsetSafetyOverride()_ method instead of testSafetyOverride() method. JUnit wouldn't complain, but wouldn't execute the test either leading to false security.
+- No way to ensure they are used only in appropriate ways
+- No good way to associate parameter values with program elements
+
+### What is the solution?
+Annotations can solve these problems. Below is an annotation type designating simple tests that are run automatically.
+```java
+// Marker annotation type declaration
+import java.lang.annotation.*;
+
+/**
+ * Indicates that the annotated method is a test method.
+ * Use only on parameterless static methods
+ *
+ * @Retention means Test annotations should be retained at runtime
+ * @Target means the Test annotation is legal only on method declarations (not class, field declarations)
+ */
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+public @interface Test {
+
+}
+```
+Let's see how to use above @Test annotation with an example:
+```java
+/**
+ * Here's an example of using the Test annotation.
+ * It's called MARKER ANNOTATION because it has no parameters
+ */
+public class TestDemo {
+    // Test should pass
+    @Test
+    public static void m1() {
+
+    }
+
+    public static void m2() {
+
+    }
+
+    // Test should fail
+    @Test
+    public static void m3() {
+        throw new RuntimeException("Boom");
+    }
+    public static void m4() {
+
+    }
+
+    // Invalid use of non-static method
+    @Test
+    public void m5() {
+
+    }
+
+    public static void m6() {
+
+    }
+
+    @Test
+    public static void m7() {
+        throw new RuntimeException("Crash");
+    }
+    public static void m8() {
+
+    }
+}
+```
+Let's discuss one more example by creating @ExceptionTest annotation. @ExceptionTest annotation indicates that the annotated method is a test method that must throw the designated exception to succeed.
+```java
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.METHOD)
+public @interface ExceptionTest {
+    Class<? extends Exception> value();
+}
+```
+Let's write a code to use above annotation:
+```java
+public class ExceptionTestDemo {
+    // Test will pass because this throws an ArithmeticException
+    @ExceptionTest(ArithmeticException.class)
+    public static void m1() {
+        int i = 0;
+        i = i / i;
+    }
+
+    // Test will fail because this throws an ArrayOutOfBounds exception
+    @ExceptionTest(ArithmeticException.class)
+    public static void m2() {
+        int[] a = new int[0];
+        int i = a[1];
+    }
+
+    // Test will fail because it doesnt throw an exception
+    @ExceptionTest(ArithmeticException.class)
+    public static void m3() {
+
+    }
+}
+```
+There is simply no reason to use naming patterns when you can use annotations instead. Most programmers should use the
+predefined annotation types that Java provides. Also, consider using the annotations provided by your IDE or static analysis tools. Such annotations can improve the quality of the diagnostic information provided by these tools.
+
