@@ -1,3 +1,6 @@
+Please comment if you have any suggestions or feedback about this article would be appreciated.
+Happy learning and keep coding !!!
+
 JAVA supports two special-purpose families of reference types: a kind of class called an enum type, and a kind of interface called an annotation type. This article discusses best practices for using these type families.
 
 # Java Enums and Annotations Best Practices
@@ -389,7 +392,7 @@ predefined annotation types that Java provides. Also, consider using the annotat
 ## Consistently use the Override annotation
 The most important annotation provided by Java library is @Override annotation.This annotation can be used only on method declarations, and it indicates that the annotated method declaration overrides a declaration in a supertype. If you consistently use this annotation, it will protect you from a large class of nefarious bugs.
 Let's first discuss what is problem without using @Override annotation and what is solution using @Override annotation.
-## What is problem without using @Override annotation?
+### What is problem without using @Override annotation?
 Consider the below program prints a size of 260 when it should only print 26, because a Set cannot have duplicates inside of it. The class below was intended to override the equals() , however this was only overloading it. by default, the equals() method tests for object identity like the == operator.
 ```java
 public class Bigram {
@@ -428,7 +431,7 @@ Output:
 260
 ```
 As you can see, output to totally wrong.
-What is the solution?
+### What is the solution?
 The solution is very simple you should use the Override annotation on every method declaration that you believe to override a superclass declaration.
 Let's re write above program and use Override annotation wherever required:
 ```java
