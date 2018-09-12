@@ -1,13 +1,15 @@
 JAVA supports two special-purpose families of reference types: a kind of class called an enum type, and a kind of interface called an annotation type. This article discusses best practices for using these type families.
 
-1. Use enums instead of int constants
-1. Use instance fields instead of ordinals
-1. Use EnumSet instead of bit fields
-1. Use EnumMap instead of ordinal indexing
-1. Emulate extensible enums with interfaces
-1. Prefer annotations to naming patterns
-1. Consistently use the Override annotation
-1. Use marker interfaces to define types
+# Java Enums and Annotations Best Practices
+
+1. **Use enums instead of int constants**
+1. **Use instance fields instead of ordinals**
+1. **Use EnumSet instead of bit fields**
+1. **Use EnumMap instead of ordinal indexing**
+1. **Emulate extensible enums with interfaces**
+1. **Prefer annotations to naming patterns**
+1. **Consistently use the Override annotation**
+1. **Use marker interfaces to define types**
 
 ## Use enums instead of int constants
 An enum type is a special data type that enables for a variable to be a set of predefined constants. The variable must be equal to one of the values that have been predefined for it. Common examples include compass directions (values of NORTH, SOUTH, EAST, and WEST), the days of the week.
@@ -269,6 +271,8 @@ Value - >Its Friday!!
 Value - >Its Saturday!!
 ```
 ## Emulate extensible enums with interfaces
+While we cannot write an extensible enum type, we can emulate it by writing an interface to accompany a basic enum type that mplements the interface. This allows clients to write their own enums (or other types) that implement the interface. Instances of these types can then be used wherever instances of the basic enum type can be used, assuming APIs are
+written in terms of the interface.
 
 ## Prefer annotations to name patterns
 ### What is problem with naming patterns?
