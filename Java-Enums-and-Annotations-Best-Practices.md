@@ -2,6 +2,34 @@ Please comment if you have any suggestions or feedback about this article would 
 Happy learning and keep coding !!!
 
 JAVA supports two special-purpose families of reference types: a kind of class called an enum type, and a kind of interface called an annotation type. This article discusses best practices for using these type families.
+# Useful String Utility Methods
+
+*  **isEmpty(CharSequence cs)**
+*  **isNotEmpty(final CharSequence cs)**
+*  **isAnyEmpty(final CharSequence... css)**
+*  **isBlank(final CharSequence cs)**
+*  **isNotBlank(final CharSequence cs)**
+*  **isAnyBlank(final CharSequence... css)**
+*  **containsWhitespace(CharSequence seq)**
+*  **trimArrayElements( String[] array)**
+*  **trimWhitespace(String str)**
+*  **trimAllWhitespace(String str)**
+*  **uppercaseFirstChar(String in)**
+*  **isAlphaSpace(CharSequence cs)**
+*  **isNumeric(CharSequence cs)**
+*  **isNumericSpace(CharSequence cs)**
+*  **fromBufferedReader(BufferedReader bufferedReader)**
+*  **fromInputStream(InputStream inputStream)**
+*  **arrayToMap(String[][] array)**
+*  **startsWith(String[] array, String startsWith)**
+*  **trimLeadingCharacter(String str, char leadingCharacter)**
+*  **trimTrailingCharacter(String str, char trailingCharacter)**
+*  **startsWithIgnoreCase( String str, String prefix)**
+*  **quote( String str)**
+*  **quoteIfString( Object obj)**
+*  **mergeStringArrays(String array1[], String array2[])**
+*  **endsWithIgnoreCase(String str, String suffix)**
+*  **startsWithIgnoreCase(String str, String prefix)**
 
 # Java Enums and Annotations Best Practices
 
